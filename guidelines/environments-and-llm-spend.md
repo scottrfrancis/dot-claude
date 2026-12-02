@@ -51,6 +51,13 @@ Corollaries:
 - **Test functionality, not output quality.** A local model's prose is irrelevant
   when the assertion is "the pipeline completes". Never report a local model's weak
   writing as a defect.
+- Call vLLM `workhorse` on dev-ai or oMLX on Studio, never Ollama. `workhorse`
+  (`http://dev-ai.local:8000/v1`) is the default for tests, agents and research
+  experiments. oMLX on Studio (`http://studio.local:8080/v1`) is kept for directed
+  coding, as the infra KB's `infra/coding.md` sets out. Both require an API key, and
+  the KB's `infra/ai-stack.md` says where each key lives. Ollama still answers on
+  dev-ai's port 11434, CPU-only, for embeddings and as a slow manual fallback, so a
+  run that reaches it is on the wrong server.
 - **Name the local model by role and protocol, never by engine.** A consumer is
   configured with a base URL ending in `/v1` and a logical model name (`workhorse`),
   and speaks the OpenAI chat-completions protocol. vLLM, Ollama (under `/v1`),
@@ -60,7 +67,8 @@ Corollaries:
   or named an Ollama tag broke, while those that named `vllm/workhorse` kept working.
   No engine-named variables either (`OLLAMA_*`, a backend called `ollama`).
 - **Verify the model is served before the run:**
-  `curl -s http://dev-ai.local:8000/v1/models`. A missing name is a 404 in the
+  `curl -s -H "Authorization: Bearer $VLLM_API_KEY" http://dev-ai.local:8000/v1/models`.
+  A missing name is a 404 in the
   middle of a run, not an error at startup. Two committed defaults and one
   remembered "primary model" were all absent on 2026-08-31.
 - **Where an agentic/MCP tool loop is involved, tool-calling capability is the
