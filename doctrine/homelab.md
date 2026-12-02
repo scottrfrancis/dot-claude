@@ -11,6 +11,11 @@ CLAUDE.md sets the rules for paid models and prod. These are the homelab names t
 - `dev-ai.local` is the local model for all smoke and functional tests. Test functionality, not
   output quality: a local model's weak prose is not a finding. Detail:
   `guidelines/environments-and-llm-spend.md`.
+- **Local models are vLLM `workhorse` on dev-ai (`http://dev-ai.local:8000/v1`) or oMLX on Studio
+  (`http://studio.local:8080/v1`), never Ollama.** Both need an API key; the infra KB's
+  `infra/ai-stack.md` says where each lives. Default to `workhorse`. Ollama on dev-ai's port 11434 is
+  a CPU-only embedding host, and a subagent that finds it is on the wrong server. Put this line in
+  any brief that might call a model.
 - Work happens on Studio, sometimes razer. `dev.local` is both dev and staging, and testing and
   evaluation happen there. A green `dev.local` run is not a request to promote to prod.
 
