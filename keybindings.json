@@ -68,12 +68,6 @@
       }
     },
     {
-      "context": "Doctor",
-      "bindings": {
-        "f": "doctor:fix"
-      }
-    },
-    {
       "context": "Confirmation",
       "bindings": {
         "y": "confirm:yes",
@@ -84,8 +78,7 @@
         "down": "confirm:next",
         "tab": "confirm:nextField",
         "space": "confirm:toggle",
-        "shift+tab": "confirm:cycleMode",
-        "ctrl+e": "confirm:toggleExplanation"
+        "shift+tab": "confirm:cycleMode"
       }
     },
     {
