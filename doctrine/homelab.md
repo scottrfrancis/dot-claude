@@ -13,6 +13,10 @@ CLAUDE.md sets the rules for paid models and prod. These are the homelab names t
   `guidelines/environments-and-llm-spend.md`.
 - Work happens on Studio, sometimes razer. `dev.local` is both dev and staging, and testing and
   evaluation happen there. A green `dev.local` run is not a request to promote to prod.
+- On `dev.local` and `dev-ai.local`, put throwaway work (worktrees, run folders, probes, logs)
+  under `~/scratch/`, never at the top of `~` or in `~/workspace`. Both hosts mirror `~` into
+  vault every night and never delete there, so anything outside `~/scratch` stays on vault for
+  good. Delete your scratch folders when the task ends.
 
 ## Time tracking
 
