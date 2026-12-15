@@ -93,6 +93,46 @@ git push origin --delete <parent-branch>
 git fetch origin --prune && git switch main && git pull
 ```
 
+## Check a step before the step that depends on it
+
+A push or merge can be rejected, and the commands after it still run when its exit code is lost.
+A pipeline reports the exit code of its last command, so this deletes the branch after a
+rejected push:
+
+```bash
+git push origin HEAD:main 2>&1 | tail -3 && git push origin --delete <branch>
+```
+
+That chain deleted a branch on 2026-11-27 whose commit had not reached `main`. Keep the exit
+code of the command that matters, and run the destructive step only when it is zero:
+
+```bash
+git push origin HEAD:main > push.log 2>&1; rc=$?
+tail -3 push.log
+[ "$rc" -eq 0 ] && git push origin --delete <branch>
+```
+
+- Never pipe a push, merge, rebase or `gh pr merge` into `tail`, `grep` or `head` when a later
+  command depends on it. Redirect to a file and read the file.
+- Before deleting a branch, confirm its tip is in the target:
+  `git merge-base --is-ancestor <branch> origin/main`.
+- Fetch immediately before a merge or push to a busy branch. A fetch from ten minutes ago is how
+  the push gets rejected.
+- A deleted branch is recoverable while its commit hash is known: `git branch <name> <sha>`.
+
+## Stash around a pull
+
+`git stash`, fast-forward, `git stash pop` is the way to pull under uncommitted work. Two things
+go wrong:
+
+- A pop that conflicts keeps the stash and leaves the resolved files staged. After resolving,
+  run `git restore --staged <files>` and `git stash drop`, or the next commit on any branch
+  sweeps those files in.
+- Both sides often add lines at the same place, such as the top of a changelog. Keep both, then
+  check for a row or entry that now appears twice.
+
+Uncommitted work that has sat for days belongs on a branch, where a pull cannot disturb it.
+
 ## Self-merge policy
 
 | PR scope | Agent may self-merge? |
