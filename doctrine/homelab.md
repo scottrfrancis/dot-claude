@@ -16,7 +16,10 @@ CLAUDE.md sets the rules for paid models and prod. These are the homelab names t
 - On `dev.local` and `dev-ai.local`, put throwaway work (worktrees, run folders, probes, logs)
   under `~/scratch/`, never at the top of `~` or in `~/workspace`. Both hosts mirror `~` into
   vault every night and never delete there, so anything outside `~/scratch` stays on vault for
-  good. Delete your scratch folders when the task ends.
+  good. Make a worktree with `git worktree add ~/scratch/<name>` and end it with
+  `git worktree remove`, and delete your other scratch folders when the task ends. A weekly job
+  (`scratch-sweep`, Sunday 05:15) deletes anything in `~/scratch` with no file changed in 14 days;
+  a `.keep-scratch` file inside a folder exempts it.
 
 ## Time tracking
 
