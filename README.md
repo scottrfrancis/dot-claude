@@ -362,7 +362,7 @@ Deterministic shell checks under `bin/`, no model tokens. Each has a suite in `t
 `.github/workflows/validate.yml` runs them on every push.
 
 - `bin/conformance.sh --project . --quiet` - the entry point: reports conflicts awaiting a
-  decision and whether `/mine-sessions` is overdue. `/lets-go` runs it as a session-start probe.
+  decision, memory facts unchanged for 180 days, and whether `/mine-sessions` is overdue. `/lets-go` runs it as a session-start probe.
 - `bin/doctrine.sh check|sync` - propagate marker-delimited doctrine blocks from this repo to the
   downstream `dot-*` repos listed in `doctrine/targets.conf`. dot-claude is primary; downstream
   copies are replaced from it and are never a source.
