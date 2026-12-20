@@ -25,18 +25,25 @@ block to it.
   on **hasami → `~/okf-knowledge`** and **Studio → `/Volumes/workspace/okf-knowledge`**; the Karpathy
   **`wiki/`** rides alongside. On the LAN, agents read the bundle from the nearest clone (on hasami:
   `~/okf-knowledge/` — e.g. `infra/hosts.md`, `infra/beaufort.md`, `infra/ai-stack.md`).
-- **Dynamic access:** served live off an `okf-knowledge` git clone on `mini` (15-min `git pull`) as two
-  LAN-only services — the **`kb-mcp` filesystem MCP** (`mini:8092`; read-only
-  `search`/`read_file`/`list_dir`; a standard MCP any agent registers — **Hazel**/OpenWebUI is
-  one client, reusable by Claude Desktop, Cursor, OpenClaw too) and **`kb-static`** HTML browse
-  (`mini:8090`) for humans. The MCP reads markdown **live** — no re-index. See
-  `home-ops/software/kb-serving.md` and
+- **Dynamic access:** mini serves the bundle from its own git-crypt-unlocked clone, which
+  NFS-mounts vault and pulls every 15 minutes (`~/okf-portal/pull-vault.sh`). Two LAN-only
+  services read that clone. The read-only `kb-mcp` filesystem MCP offers `list_bundles`,
+  `search`, `read_file` and `list_dir` across every bundle, as native MCP at
+  `mini.local:8094/mcp` for clients such as Claude Code and as a REST wrapper at
+  `mini.local:8092` for Hazel/OpenWebUI. People browse in `okf-portal` (`mini.local:8090`), which
+  renders the markdown on each request, so an edit shows on the next page load. It replaced the
+  pre-rendered `kb-static` site in July 2026. The MCP also reads markdown live, with no re-index.
+  See `okf-knowledge/infra/services/okf-portal.md` and
   `wiki/decisions/2026-07-09-kb-access-via-filesystem-mcp.md`.
-  - *RAG on hold:* ingesting the bundle into the **Librarian RAG** (pgvector @ vault:5433,
-    Ollama @ dev-ai) is on **indefinite hold**; the Librarian still serves its estate/wisdom
-    corpus. Revisit only if semantic retrieval outgrows the MCP's substring search.
-- **Stays current via:** the `tools/*-scan.sh` self-tracking probes (network, resilience,
-  equipment, automations) — run weekly on `mini`.
+  - *RAG on hold:* ingesting the bundle into the Librarian RAG (pgvector at vault:5433) is on
+    indefinite hold, and the Librarian still serves its estate and wisdom corpus. Revisit only if
+    semantic retrieval outgrows the MCP's substring search.
+- **Stays current via:** scheduled jobs. On hasami, OpenClaw runs `.okf/run-scans.sh` every
+  Sunday for the per-node pages under `infra/nodes/`, and a daily maintenance job (lint, render,
+  freshness report) that posts one summary line to Slack. On mini, cron runs the home-ops
+  `tools/network-scan.sh` and `tools/verify-resilience.sh` on Sundays. The automations and
+  equipment scans have no schedule, which the curation meta-checks report, so treat those pages
+  as point-in-time. Detail: `okf-knowledge/infra/knowledge-topology.md`.
 
 ## Operating rules for every agent (Claude, OpenCode, Codex, Cursor, Droid, Copilot…)
 
@@ -57,7 +64,7 @@ block to it.
 6. **The LAN is a trusted surface (decided 2026-07-10); Scott's personal cloud is inside the
    trust perimeter (decided 2026-07-13).** Raw bundles across **all** visibility tiers — including
    `sensitive` (health, finance, estate) — **may be served to humans and agents on the LAN**
-   (kb-static / kb-mcp / Hazel / the mini portal). **Scott's personal OneDrive and Google Drive
+   (okf-portal, kb-mcp, Hazel). **Scott's personal OneDrive and Google Drive
    are trusted** — he already keeps PHI/PII/PCI there — so **plaintext sensitive content may leave
    the LAN to those personal-cloud accounts** (e.g. the readable OneDrive shadow). git-crypt is
    **retained on the git repository** so the bare repo + its S3/GitHub off-site copies stay
