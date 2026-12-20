@@ -86,6 +86,8 @@ Technical readers come for the information. Dramatic staging makes them wait for
 - **Personified data.** "A notional figure walks into a margin conversation." "The ledger asserts precision." Name the person and the action: "Whoever builds the margin report will read it as a real charge."
 - **Stakes inflation.** "Forever", "nobody", "every", "the only", "confidently wrong". Check each absolute against the evidence. Most become a count, a qualifier, or nothing.
 - **The drumbeat close.** Two short imperatives to finish: "Build the gauge. Then reconcile it." End on the last useful instruction, stated once, in an ordinary sentence.
+- **The echo close.** A sentence that ties a bow by repeating its own key word: "He runs on a slower clock than Claude, and I divide the work between them by that clock." The repeated word stands in for facts the sentence never states. Name them: "He's slow, so he gets the jobs nobody is waiting on, like overnight research and first drafts, and anything I'm sitting and waiting for goes to Claude Code."
+- **The matched-clause run.** Three or four clauses of the same shape strung on commas: "The model routes, summarizes and drafts, small programs do the arithmetic, Claude Code builds his new skills, and nothing falls back to the cloud." The matching shape makes separate facts read as a recited list. Split them into sentences and pair the facts that belong together: "Most of his scheduled jobs are plain commands that never call a model, and nothing falls back to the cloud. The local model routes requests and writes summaries and drafts."
 
 The test is to read the sentence aloud to that colleague. If you would not say it that way, write it the way you would.
 
@@ -183,5 +185,5 @@ Read the piece and ask:
 6. **Search for "previously", "earlier", "corrected", "no longer".** Each hit is the document talking about itself. Delete or move it.
 7. **Scan the bold.** If more than a couple of phrases per paragraph are bold, the emphasis has stopped meaning anything.
 8. **Delete the negated half of every contrast**, headings included. If nothing is lost, leave it deleted. Run the candidate finder above.
-9. **Read the last sentence of each paragraph.** If it restates the paragraph as a quotable metaphor, cut it.
+9. **Read the last sentence of each paragraph.** If it restates the paragraph as a quotable metaphor, or closes by repeating its own key word, cut it or name the facts it stands for.
 10. **Count the watch-list nouns.** For each one, could the reader point at the thing it names? If not, name the thing.
