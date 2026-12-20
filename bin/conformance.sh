@@ -16,7 +16,7 @@
 #
 #   MINE_STALE_SESSIONS   sessions since last mine before flagging   (default 10)
 #   MINE_STALE_DAYS       days since last mine before flagging       (default 30)
-#   MEMORY_STALE_DAYS     days before a memory fact needs re-verifying (default 180)
+#   MEMORY_STALE_DAYS     days a memory line or file may go unchanged (default 180)
 set -euo pipefail
 
 PROJECT="$PWD"
@@ -27,7 +27,7 @@ while [ $# -gt 0 ]; do
     --project) PROJECT="$2"; shift 2 ;;
     --home)    HOME_DIR="$2"; shift 2 ;;
     --quiet)   QUIET=1; shift ;;
-    -h|--help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) printf 'conformance.sh: unknown argument: %s\n' "$1" >&2; exit 2 ;;
   esac
 done
@@ -36,10 +36,9 @@ STALE_SESSIONS="${MINE_STALE_SESSIONS:-10}"
 STALE_DAYS="${MINE_STALE_DAYS:-30}"
 MEMORY_DAYS="${MEMORY_STALE_DAYS:-180}"
 
-# Epoch seconds for a YYYY-MM-DD date. GNU and BSD date disagree on flags; try both, per
-# the macOS-safety note in memory. Prints nothing when the date will not parse.
-date_epoch() {
-  date -d "$1" +%s 2>/dev/null || date -j -f '%Y-%m-%d' "$1" +%s 2>/dev/null || true
+# YYYY-MM-DD for an epoch. BSD date takes -r, GNU date takes -d @; try both.
+epoch_date() {
+  date -r "$1" +%Y-%m-%d 2>/dev/null || date -d "@$1" +%Y-%m-%d 2>/dev/null || echo unknown
 }
 
 # A file's modification time in epoch seconds. GNU stat takes -c %Y, BSD stat takes -f %m.
@@ -107,53 +106,76 @@ fi
 
 # --- memory decay --------------------------------------------------------
 # A fact that only accretes becomes a fact that lies, and a confidently wrong one is worse
-# than a missing one because it gets acted on. Flag anything unverified for too long, and
-# anything carrying no verification date at all.
+# than a missing one because it gets acted on. A fact's age is when its line was last
+# written, which git blame already knows, so lines carry no dates. A review that finds the
+# facts still true is a commit carrying the trailer `Memory-reviewed: <path>`, which needs no
+# edit to the file. A file git does not track, such as a gitignored segment, ages by mtime.
+
+# "line-number epoch" for each line: git blame's author-time when the file is tracked (an
+# uncommitted edit counts as written now), otherwise the file's mtime for every line.
+line_ages() {
+  local dir base
+  dir="$(dirname "$1")"; base="$(basename "$1")"
+  if git -C "$dir" ls-files --error-unmatch -- "$base" >/dev/null 2>&1; then
+    git -C "$dir" blame --line-porcelain -- "$base" 2>/dev/null | awk '
+      /^[0-9a-f]+ [0-9]+ [0-9]+/ && length($1) >= 40 { n = $3 }
+      /^author-time / { print n, $2 }'
+  else
+    awk -v t="$(mtime "$1")" '{ print NR, t }' "$1"
+  fi
+}
+
+# Epoch of the newest commit whose Memory-reviewed trailer names this path, or 0. Reads the
+# whole log rather than stopping at the first match: an early exit would SIGPIPE git, and
+# pipefail would turn that into a failed probe.
+reviewed_at() { # $1 a directory in the repo, $2 the file's path from the repo root
+  { git -C "$1" log --format='%at%x09%(trailers:key=Memory-reviewed,valueonly,separator=%x09)' \
+      2>/dev/null || true; } |
+    awk -F'\t' -v p="$2" '
+      !found { for (i = 2; i <= NF; i++) if ($i == p) { print $1; found = 1; break } }
+      END { if (!found) print 0 }'
+}
+
 SCOPE_BIN="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/memory-scope.sh"
 scope_args=(--project "$PROJECT")
 [ -n "$HOME_DIR" ] && scope_args+=(--home "$HOME_DIR")
 mapfile -t MEMORIES < <([ -x "$SCOPE_BIN" ] && "$SCOPE_BIN" "${scope_args[@]}" 2>/dev/null || true)
 
 for MEMORY in "${MEMORIES[@]}"; do
-  now="$(date +%s)"
-  stale=0; undated=0; oldest=""
-  while IFS= read -r line; do
-    # pipefail makes a no-match grep abort the assignment; an absent date is normal here.
-    d="$(printf '%s' "$line" | grep -oE '\[[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1 | tr -d '[' || true)"
-    if [ -z "$d" ]; then
-      undated=$((undated+1)); continue
-    fi
-    e="$(date_epoch "$d")"
-    [ -n "$e" ] || { undated=$((undated+1)); continue; }
-    age=$(( (now - e) / 86400 ))
-    if [ "$age" -ge "$MEMORY_DAYS" ]; then
-      stale=$((stale+1))
-      [ -z "$oldest" ] && oldest="$d"
-      [ "$d" \< "$oldest" ] && oldest="$d"
-    fi
-  done < <(awk '
-      /^```/ { fenced = !fenced; next }
-      fenced { next }
-      /^## / { retired = ($0 ~ /[Rr]etired/) }
-      !retired && /^- / { print }
-    ' "$MEMORY")
-
-  rel="$(basename "$(dirname "$MEMORY")")/$(basename "$MEMORY")"
-  if [ "$stale" -gt 0 ]; then
-    findings+=("$stale memory fact(s) unverified since $oldest — re-verify or retire in \`$rel\`.")
+  dir="$(dirname "$MEMORY")"
+  if git -C "$dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+    rel="$(git -C "$dir" rev-parse --show-prefix)$(basename "$MEMORY")"
+    reviewed="$(reviewed_at "$dir" "$rel")"
+  else
+    rel="$(basename "$dir")/$(basename "$MEMORY")"; reviewed=0
   fi
-  if [ "$undated" -gt 0 ]; then
-    findings+=("$undated undated memory fact(s) in \`$rel\` — an undated fact is unverified.")
+  # A fact is a list item outside code fences and outside a Retired section.
+  read -r stale oldest < <(line_ages "$MEMORY" | awk -v now="$(date +%s)" \
+      -v days="$MEMORY_DAYS" -v rev="$reviewed" -v mem="$MEMORY" '
+    FILENAME == mem {
+      if ($0 ~ /^```/) { fenced = !fenced; next }
+      if (fenced) next
+      if ($0 ~ /^## /) retired = ($0 ~ /[Rr]etired/)
+      if (!retired && $0 ~ /^- /) fact[FNR] = 1
+      next
+    }
+    ($1 in fact) {
+      t = ($2 > rev) ? $2 : rev
+      if (int((now - t) / 86400) >= days) { stale++; if (oldest == "" || t < oldest) oldest = t }
+    }
+    END { print stale + 0, (oldest == "" ? 0 : oldest) }' "$MEMORY" -)
+
+  if [ "$stale" -gt 0 ]; then
+    findings+=("$stale memory fact(s) unchanged since $(epoch_date "$oldest") in \`$rel\`: re-verify each and retire what is false. A commit with the trailer \`Memory-reviewed: $rel\` records the review.")
   fi
 done
 
 # --- built-in memory decay -------------------------------------------------
 # Claude Code's own per-project memory: <root>/<key>/memory/*.md, one fact per file, where the
 # key is the project path with every non-alphanumeric replaced by "-". Only project, reference
-# and untyped memories are checked; feedback and user memories do not decay. The verified date is
-# `verified:` in the frontmatter (top level or under metadata). Without one the file's mtime
-# stands in: this store is not in git, so nothing rewrites mtime wholesale, and on Studio 415
-# of 416 files had no date when this check was added (2026-11-25).
+# and untyped memories are checked; feedback and user memories do not decay. The store is not
+# in git, so a file's mtime is its age: nothing rewrites mtime wholesale the way a checkout
+# does. Files carry no dates, and a `verified:` field left in one is ignored.
 AUTO_ROOT="${CLAUDE_MEMORY_ROOT:-$HOME/.claude/projects}"
 AUTO_KEY="$(cd "$PROJECT" 2>/dev/null && pwd || printf '%s' "$PROJECT")"
 AUTO_DIR="$AUTO_ROOT/$(printf '%s' "$AUTO_KEY" | sed 's/[^A-Za-z0-9]/-/g')/memory"
@@ -168,20 +190,14 @@ if [ -d "$AUTO_DIR" ]; then
     t="$(awk 'NR==1 && $0!="---" {exit} NR>1 && $0=="---" {exit}
               /^[[:space:]]*type:/ {sub(/^[[:space:]]*type:[[:space:]]*/, ""); gsub(/["'\'']/, ""); print; exit}' "$f")"
     case "$t" in feedback|user) continue ;; esac
-    d="$(awk 'NR==1 && $0!="---" {exit} NR>1 && $0=="---" {exit}
-              /^[[:space:]]*verified:/ {sub(/^[[:space:]]*verified:[[:space:]]*/, ""); gsub(/["'\'']/, ""); print; exit}' "$f")"
-    e=""; [ -n "$d" ] && e="$(date_epoch "$d")"
-    if [ -z "$e" ]; then
-      e="$(mtime "$f")"
-      d="$(date -r "$e" +%Y-%m-%d 2>/dev/null || date -d "@$e" +%Y-%m-%d 2>/dev/null || echo unknown)"
-    fi
+    e="$(mtime "$f")"
     if [ $(( (now - e) / 86400 )) -ge "$MEMORY_DAYS" ]; then
       stale=$((stale + 1))
-      if [ -z "$oldest" ] || [ "$d" \< "$oldest" ]; then oldest="$d"; fi
+      if [ -z "$oldest" ] || [ "$e" -lt "$oldest" ]; then oldest="$e"; fi
     fi
   done
   if [ "$stale" -gt 0 ]; then
-    findings+=("$stale built-in memory file(s) unverified since $oldest in \`$AUTO_DIR\`: re-check each against the code or the knowledge base, then set metadata.verified.")
+    findings+=("$stale built-in memory file(s) unchanged since $(epoch_date "$oldest") in \`$AUTO_DIR\`: re-check each against the code or the knowledge base, and touch the ones that still hold.")
   fi
 fi
 

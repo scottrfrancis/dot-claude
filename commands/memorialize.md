@@ -39,16 +39,15 @@ State the three lists briefly before writing anything.
 Pick the tier first (`guidelines/memory.md`, Segments):
 
 - **One project** goes to Claude Code's built-in memory for that project: one file per fact,
-  frontmatter `name`, `description` and `metadata` with `type` and `verified: YYYY-MM-DD`
-  (today), the fact, then **Why:** and **How to apply:** lines, and a one-line pointer in that
-  directory's `MEMORY.md` index. It is per host.
-- **Every project, every host** goes to `memory/MEMORY.md` in this config repo, as one line
-  ending `[YYYY-MM-DD]`. CLAUDE.md imports that file into every session, so it must earn its
-  place.
+  frontmatter `name`, `description` and `metadata` with `type`, the fact, then **Why:** and
+  **How to apply:** lines, and a one-line pointer in that directory's `MEMORY.md` index. It is
+  per host.
+- **Every project, every host** goes to `memory/MEMORY.md` in this config repo, as one undated
+  line. CLAUDE.md imports that file into every session, so it must earn its place.
 
-Check each fact against what the target already holds. If it is already there, update its
-verified date rather than adding a duplicate. If it contradicts an existing fact, say so and
-ask; never overwrite silently.
+Check each fact against what the target already holds. If it is already there, keep the
+existing line and add no duplicate. If it contradicts an existing fact, say so and ask; never
+overwrite silently.
 - **Never** write credentials, addresses, personal contact details, or client-identifying
   information. Record a pointer to `kb-mcp` instead. `dot-claude` is public, and a later
   edit does not erase history.
@@ -98,7 +97,8 @@ clear. If a conflict is undecided, say it is **not** safe to clear and name the 
 ## Rules
 
 - Propose, then write. Every memory change is user-approved.
-- Update dates on re-verified facts; do not accumulate near-duplicates.
-- Retire a fact that is now false — strike it through under `## Retired` with the date and
-  one clause on why — rather than deleting it silently.
+- Do not accumulate near-duplicates. A re-verified fact needs no edit: `guidelines/memory.md`
+  § Decay says how to record the review.
+- Retire a fact that is now false by striking it through under `## Retired` with one clause on
+  why, rather than deleting it silently.
 - Say nothing about steps that found nothing. A quiet close-out is a good close-out.

@@ -22,7 +22,7 @@ therefore segmented, narrowest last:
 | `~/.claude/projects/<key>/memory/*.md` | one project, this host only | no: Claude Code's built-in store, loaded and written automatically |
 
 Built-in memory is where most project facts land, because Claude Code writes it as it works.
-It is one file per fact, with `metadata.verified: YYYY-MM-DD` beside `type`. The key is the
+It is one file per fact, with `type` under `metadata` and no date. The key is the
 project path with every non-alphanumeric replaced by `-`. It is not synced between hosts: a
 fact learned on Studio is invisible on hasami. Anything another host needs is promoted, to
 `memory/MEMORY.md` if it is universal or to `okf-knowledge` if it is about the ops estate.
@@ -53,17 +53,15 @@ drifts, and the drifted copy is what gets believed.
 
 ## Format
 
-One fact per line, as a list item, ending with the date it was last **verified** — not the
-date it was written:
+One fact per line, as a list item. Lines carry no dates. Git records when each line was last
+written, and `git blame` reads it back, so a date in the text would only be a second copy.
 
 ```
-- Session logs go in `session-logs/` at the project root — shared cross-tool location [2026-08-19]
-- `git add -u` not `git add .` in autocommit — avoids staging untracked artifacts [2026-03-10 · ADR-0004]
+- Session logs go in `session-logs/` at the project root, the shared cross-tool location
+- `git add -u` not `git add .` in autocommit, to avoid staging untracked artifacts · ADR-0004
 ```
 
-- `[YYYY-MM-DD]` is required. An undated fact is treated as unverified and flagged.
 - Provenance after `·` is optional: an `ADR-NNNN`, an `RC###`, a file, a session.
-- Re-verifying a fact updates its date. Nothing else about the line need change.
 - Group facts under `##` headings by subject.
 
 ## Secrets and personal data
@@ -89,14 +87,16 @@ this content is supposed to live.
 A memory that only accretes becomes a memory that lies, and a confidently wrong fact is
 worse than a missing one because it gets acted on.
 
-- `bin/conformance.sh` reports facts older than `MEMORY_STALE_DAYS` (default 180) and any
-  fact carrying no date. The report surfaces at session start.
-- It also checks the current project's built-in memory. A file's date is its
-  `metadata.verified`, or its mtime when it has none: that store is not in git, so mtime is
-  a real last-write time there.
-- Re-verify a flagged fact and update its date, or retire it.
-- Retiring moves the line to a `## Retired` section, struck through, with the date and one
-  clause on why. Deleting it outright is also fine; the section exists so that a stale copy
+- `bin/conformance.sh` reports facts whose lines have gone unchanged for `MEMORY_STALE_DAYS`
+  (default 180), reading each line's age from `git blame`. A file git does not track, such as
+  a segment under `memory/local/`, ages by its mtime. The report surfaces at session start.
+- It also checks the current project's built-in memory, by each file's mtime. That store is
+  not in git, so mtime is a real last-write time there.
+- Re-verify a flagged fact, then edit or retire it if it has changed. When the facts still
+  hold, record the review with a commit carrying the trailer `Memory-reviewed: <path>`, the
+  path taken from the repository root. `git commit --allow-empty` does it when nothing
+  changed. For built-in memory, touch the file.
+- Retiring moves the line to a `## Retired` section, struck through, with one clause on why. Deleting it outright is also fine; the section exists so that a stale copy
   encountered elsewhere can be recognised as stale rather than believed.
 
 ## Promotion
