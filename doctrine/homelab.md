@@ -23,6 +23,13 @@ real billable state. `/punch` drives it, and the session-start status reports an
 Before saying `punch` is absent, check `command -v punch`: inside the Claude Code sandbox it
 cannot open its database, which looks like absence and is not.
 
+## Invoicing
+
+Whenever you prepare or send an invoice for hours, pull the hours from flightplan first and lock
+them to the Wave invoice number in the same session. The invoice is not done until that is
+verified. When Scott asks you to send one, copy his email address and attach the PDF. Steps:
+`~/repos/flightplan/docs/invoicing-playbook.md` on hasami.
+
 ## Action items
 
 Project agents announce Scott's open action items to Beaufort with `todo_add` on the `beaufort`
