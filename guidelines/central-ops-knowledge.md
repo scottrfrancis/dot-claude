@@ -46,6 +46,10 @@ block to it.
    - *Cautionary tale (2026-06-19):* an agent disabled the "Gonkulator" MCP stack on `mini`
      on stale "client project concluded" intent — while it was live for a hasami project.
      The knowledge to prevent that belongs here, consulted first.
+   - *Enforced by a hook (Scott's call, 2026-12-20):* on homelab hosts, `hooks/kb-first.sh`
+     refuses a command that stops, disables, removes, restarts or reconfigures a service, and
+     an edit to system config, until the session has looked something up in the knowledge
+     base. `KB_FIRST_HOOK=off` turns it off.
 2. **Write back.** When you learn or change something about the ops state, **record it (or
    flag it)** in the knowledge base so it stays current. Session-only knowledge is lost.
 3. **OKF form.** Plain markdown + YAML frontmatter, **secrets-never** (pointers only),

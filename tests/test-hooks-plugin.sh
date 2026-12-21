@@ -78,11 +78,13 @@ check(reg("SessionStart", "account-mismatch-warn.sh") == [(None, 10)],
       "SessionStart runs account-mismatch-warn.sh on every start, with 10 seconds", str(reg("SessionStart", "account-mismatch-warn.sh")))
 check(reg("PreToolUse", "pre-tool-safety.sh") == [("Bash", 10)],
       "PreToolUse runs pre-tool-safety.sh on Bash, with 10 seconds", str(reg("PreToolUse", "pre-tool-safety.sh")))
+check(reg("PreToolUse", "kb-first.sh") == [("Bash|Edit|Write|MultiEdit|NotebookEdit", 10)],
+      "PreToolUse runs kb-first.sh on Bash and file edits, with 10 seconds", str(reg("PreToolUse", "kb-first.sh")))
 check(reg("PostToolUse", "prose-check.py") == [("Write|Edit|MultiEdit", 10)],
       "PostToolUse runs prose-check.py on writes, with 10 seconds", str(reg("PostToolUse", "prose-check.py")))
 check(reg("Stop", "session-end-reminder.sh") == [(None, 10)],
       "Stop runs session-end-reminder.sh, with 10 seconds", str(reg("Stop", "session-end-reminder.sh")))
-check(len(regs) == 5, "the plugin registers those five and nothing else", str([(e, c) for e, _, c, _ in regs]))
+check(len(regs) == 6, "the plugin registers those six and nothing else", str([(e, c) for e, _, c, _ in regs]))
 retired = [n for n in names if n in ("load-handoff-context.sh", "skill-gate.py", "log-session-tokens")]
 check(not retired, "no retired script is registered", ", ".join(retired))
 EOF
@@ -126,6 +128,11 @@ out="$(run pre-tool-safety.sh "{\"tool_name\":\"Bash\",\"tool_input\":{\"command
 case "$out" in *"rc=2") ok "pre-tool-safety.sh runs from the plugin and blocks rm -rf" ;; *) bad "pre-tool-safety.sh runs from the plugin and blocks rm -rf" "$out" ;; esac
 out="$(run pre-tool-safety.sh "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"ls\"},\"cwd\":\"$WORK/proj\"}")"
 [ "$out" = "rc=0" ] && ok "pre-tool-safety.sh lets ls through" || bad "pre-tool-safety.sh lets ls through" "$out"
+
+# HOME has no homelab host.md, so the guard forces itself on to prove it runs from the plugin.
+: > "$WORK/proj/t.jsonl"
+out="$(KB_FIRST_HOOK=on run kb-first.sh "{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"systemctl stop x\"},\"transcript_path\":\"$WORK/proj/t.jsonl\"}")"
+case "$out" in *"rc=2") ok "kb-first.sh runs from the plugin and refuses a stop with no KB lookup" ;; *) bad "kb-first.sh runs from the plugin and refuses a stop with no KB lookup" "$out" ;; esac
 
 out="$(run prose-check.py "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$WORK/proj/a.txt\",\"content\":\"x\"}}")"
 [ "$out" = "rc=0" ] && ok "prose-check.py runs from the plugin and passes a non-Markdown write" || bad "prose-check.py runs from the plugin and passes a non-Markdown write" "$out"
