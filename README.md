@@ -155,6 +155,7 @@ Four stay plain guidelines, read when something points at them: `central-ops-kno
 | **ai-cron-tool-delegation.md** | When a cron skill must produce a number, build a deterministic helper and wire it via cron payload — not via SKILL.md or AGENTS.md |
 | **ai-patterns.md** | LLM integration patterns: caching, routing, guardrails, RAG |
 | **architecture-diagrams.md** | AWS reference-diagram visual conventions (numbered flow, icon/color rules, boundaries, critique rubric, reference assets); GCP/multi-cloud adaptation; companion to C4-diagramming.md |
+| **business-transformation.md** | Client advice, strategy, use cases and coaching material: AI as the trigger for business change, framed with Christensen's jobs to be done, S-curves and the innovator's dilemma |
 | **central-ops-knowledge.md** | The vision + doctrine for the central, authoritative, dynamic+archival ops-knowledge state (`okf-knowledge` bundle + wiki, served live via the `kb-mcp` filesystem MCP + `kb-static` browse on mini; Hazel/OpenWebUI is one client); consult-before-acting, write-back. Propagated to all AI tools. |
 | **ci-local-parity.md** | Run exact CI commands locally before pushing; install all scanners; budget for pre-existing issues |
 | **conventional-commits.md** | Standardized commit message format |
@@ -378,6 +379,10 @@ Deterministic shell checks under `bin/`, no model tokens. Each has a suite in `t
   `bin/memory-scope.sh` - the individual tiers.
 
 ## Changelog
+
+- 2026-12-18: A `business-transformation` guideline records how Scott frames client work: most of it
+  is business transformation that AI set off, read through Christensen's jobs to be done,
+  S-curves, and resources, processes and values.
 
 - 2026-11-27: Client names left the repo. The account check, the statusline and
   `bin/memory-scope.sh` read clients from a gitignored `accounts.local` at the checkout root,
