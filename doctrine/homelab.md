@@ -30,29 +30,34 @@ MCP, and keep them current with `todo_update` and `todo_close`. Send the headlin
 a link; the project keeps the details. Detail: `guidelines/beaufort-todo-announcements.md`.
 
 <!-- central-ops-knowledge: begin -->
-## Central Ops Knowledge (shared doctrine — all my AI tools)
+## Central Ops Knowledge: shared doctrine for all my AI tools
 
-I maintain ONE central, authoritative **ops-knowledge state** for my homelab/home: **dynamic**
-(live, current, queryable by every human and AI on the LAN) and **archival** (durable,
-portable, hand-off-able to anyone taking over anything). It lives in the **`okf-knowledge` bundle**
-(vault-authoritative `vault:/volume1/gitrepos/okf-knowledge.git`; clones: hasami `~/okf-knowledge`,
-Studio `/Volumes/workspace/okf-knowledge`; `wiki/` alongside — infra content promoted from the older
-`HomeAssistant/home-ops/` on 2026-07-01), is surfaced
-live to agents via the read-only **`kb-mcp` filesystem MCP** (`mini.local:8092`, tools
-`search`/`read_file`/`list_dir`; registered in **Hazel**/OpenWebUI and reusable by any MCP
-client) and to humans via **`kb-static`** browse (`mini.local:8090`), and kept current by the
-`tools/*-scan.sh` self-tracking probes. (Ingesting the bundle into the **Librarian RAG** is on
-indefinite hold — the MCP reads markdown live, no re-index.) Full doctrine:
-`~/.claude/guidelines/central-ops-knowledge.md`.
+I keep one central, authoritative ops-knowledge state for my homelab and home. It is dynamic:
+live, current and queryable by every person and AI on the LAN. It is also archival: durable and
+portable enough to hand to anyone taking over anything. It lives in the `okf-knowledge` bundle,
+whose authoritative bare repo is `vault:/volume1/gitrepos/okf-knowledge.git`, with working clones
+on hasami (`~/okf-knowledge`) and Studio (`/Volumes/workspace/okf-knowledge`) and `wiki/`
+alongside. Infra content moved there from the older `HomeAssistant/home-ops/` on 2026-07-01.
+
+mini serves the bundle from its own clone, pulled from vault every 15 minutes. Agents read it
+through the read-only `kb-mcp` MCP: `mini.local:8094/mcp` for MCP clients such as Claude Code,
+and `mini.local:8092` as the REST wrapper Hazel/OpenWebUI uses. Its tools are `list_bundles`,
+`search`, `read_file` and `list_dir`. People browse it in `okf-portal` (`mini.local:8090`), which
+renders the markdown on each request. Scheduled jobs keep it current: weekly probes
+(`.okf/run-scans.sh`) and a daily lint run as OpenClaw jobs on hasami. Ingesting the bundle into
+the Librarian RAG is on indefinite hold, because the MCP reads markdown live with no re-index.
+Full doctrine: `~/.claude/guidelines/central-ops-knowledge.md`.
 
 Operating rules for every agent (Claude, OpenCode, Codex, Cursor, Droid, Copilot…):
-1. **Consult before acting on infrastructure** — before stopping/changing a service, host, or
-   config, check the knowledge base for "what is this and *why*." Stale assumptions cause outages.
-   On the LAN, query it live via the `kb-mcp` MCP (or read the `okf-knowledge` bundle markdown
-   directly — on hasami: `~/okf-knowledge/`, e.g. `infra/`); off-LAN, read the repo checkout.
-2. **Write back** — when you learn or change something about the ops state, record or flag it so
+1. **Consult before acting on infrastructure.** Before stopping or changing a service, host or
+   config, check the knowledge base for what it is and why. Stale assumptions cause outages. On
+   the LAN, query it through `kb-mcp`, or read the bundle markdown directly (on hasami,
+   `~/okf-knowledge/`, for example `infra/`). Off the LAN, read a repo checkout.
+2. **Write back.** When you learn or change something about the ops state, record or flag it so
    it stays current. Session-only knowledge is lost.
-3. **OKF form** — plain markdown + YAML, **no secrets** (pointers only), conformant for any tool.
-4. **Local-first / WAN-tolerant** — prefer local LLM/files/Kiwix; must work with the internet down.
-5. **Respect boundaries** — household surfaces LAN-only; don't touch non-Scott tailnet hosts.
+3. **OKF form.** Plain markdown and YAML, with no secrets (pointers only), readable by any tool.
+4. **Local-first and WAN-tolerant.** Prefer local models, files and Kiwix; the knowledge must
+   work with the internet down.
+5. **Respect boundaries.** Household surfaces stay LAN-only. Don't touch tailnet hosts that
+   aren't Scott's.
 <!-- central-ops-knowledge: end -->
