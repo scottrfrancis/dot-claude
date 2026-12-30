@@ -89,7 +89,7 @@ The memory's procedure ends with a push to `main`; CLAUDE.md forbids committing 
 
 **Recurrence:** 2026-12-28 and 2026-12-29, claude-code. Default branches of repos hosted on vault (okf-portal's `master`, the knowledge repo's `main`) were pushed after Scott's yes in chat. The auto-mode classifier refused the okf-portal push twice before he said yes.
 
-**Decision (settled):** (a), widened from the knowledge repo to every repo whose only remote is on vault, and gated on Scott's yes in chat for each change. Recorded in `CLAUDE.md` § Branches and the git-workflow skill's Hard rules. Scott approved it on 2026-12-29 with dot-claude PR #PRNUM.
+**Decision (settled):** (a), widened from the knowledge repo to every repo whose only remote is on vault, and gated on Scott's yes in chat for each change. Recorded in `CLAUDE.md` § Branches and the git-workflow skill's Hard rules. Scott approved it on 2026-12-29 with dot-claude PR #54.
 
 **RC002 — 2026-12-20 ~10:41 PST — memory lines dated by hand, where git already records age**
 
