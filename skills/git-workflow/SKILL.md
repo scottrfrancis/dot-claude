@@ -32,6 +32,15 @@ honour on every interaction.
    `main`, no `git reset --hard` of `main`, no `git filter-branch` /
    `git filter-repo` on `main`.
 
+**Exception for repos with no pull requests.** When a repo's only remote
+is a bare repository with no PR host, such as one on the homelab's vault,
+the agent does the merge itself. Commit on a branch and push the branch,
+as rules 1 and 2 require. Once Scott says yes in chat to that change,
+fast-forward or merge the default branch, push it, and delete the branch.
+His yes stands in for a PR approval: the self-merge table below applies
+unchanged, and each yes covers one change. Rules 3 and 4 have no
+exception.
+
 ## Branch naming (Conventional Commits types)
 
 `<type>/<kebab-slug>` — types match
@@ -51,6 +60,8 @@ Optional footer: Fixes #123, BREAKING CHANGE: ...
 ```
 
 ## PR flow
+
+On a repo with no PR host, follow the exception under Hard rules instead.
 
 1. Open PR with `gh pr create --fill` (or `gh pr create --title "<type>: <desc>" --body "..."`).
 2. PR title **must** use Conventional Commits format.

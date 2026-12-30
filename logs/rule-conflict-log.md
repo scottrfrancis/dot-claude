@@ -87,6 +87,10 @@ The memory's procedure ends with a push to `main`; CLAUDE.md forbids committing 
 
 **Recurrence:** 2026-12-11, claude-code, a third time that day. Eight infra and tooling branches in the knowledge repo were merged into `main` with plumbing and `main` pushed, on Scott's "push it" in chat, as a one-off under (b). The auto-mode classifier refused the first push attempt until Scott said so directly. (a) or (c) is still open.
 
+**Recurrence:** 2026-12-28 and 2026-12-29, claude-code. Default branches of repos hosted on vault (okf-portal's `master`, the knowledge repo's `main`) were pushed after Scott's yes in chat. The auto-mode classifier refused the okf-portal push twice before he said yes.
+
+**Decision (settled):** (a), widened from the knowledge repo to every repo whose only remote is on vault, and gated on Scott's yes in chat for each change. Recorded in `CLAUDE.md` § Branches and the git-workflow skill's Hard rules. Scott approved it on 2026-12-29 with dot-claude PR #PRNUM.
+
 **RC002 — 2026-12-20 ~10:41 PST — memory lines dated by hand, where git already records age**
 
 **Kind:** rule

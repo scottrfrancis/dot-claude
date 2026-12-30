@@ -55,4 +55,7 @@ Operating rules for every agent (Claude, OpenCode, Codex, Cursor, Droid, Copilot
 3. **OKF form** — plain markdown + YAML, **no secrets** (pointers only), conformant for any tool.
 4. **Local-first / WAN-tolerant** — prefer local LLM/files/Kiwix; must work with the internet down.
 5. **Respect boundaries** — household surfaces LAN-only; don't touch non-Scott tailnet hosts.
+6. **One home per repo.** LAN-only repos live on vault, and GitHub holds repos needed off the
+   LAN, shared or public. Never commit to a second copy. Before creating a repo or adding a
+   remote, read the infra bundle's `git-hosting-policy.md`.
 <!-- central-ops-knowledge: end -->
