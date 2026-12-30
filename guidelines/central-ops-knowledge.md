@@ -70,3 +70,10 @@ block to it.
    **non-Scott tailnet-host boundary** in rule 5 stands. *(Supersedes the earlier "no plaintext
    sensitive leaves the LAN / off-LAN copies stay git-crypt-encrypted" rule, and the older
    "a `family` card is the only household-visible surface / raw sensitive never touches mini.")*
+7. **One writable home per repo (Scott's call, 2026-12-29).** A repo whose users all run on the
+   home network lives on vault (`/volume1/gitrepos`). A repo needed off the LAN, shared outside
+   the household, or public lives on GitHub. Nobody commits to a second copy: a copy elsewhere is
+   a one-way export or a read-only pull, and says so. Vault repos have no pull requests, so
+   Scott's yes in chat is the approval before a default branch moves. Before creating a repo,
+   adding a remote or deploying from a clone, read the infra bundle's `git-hosting-policy.md`,
+   which holds the reasons, the change flow and the inventory.

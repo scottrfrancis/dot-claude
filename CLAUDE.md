@@ -14,6 +14,9 @@ things are the way they are.
   repos and often starts without syncing. The SessionStart status block has the facts, and
   `/lets-go` fetches before reporting.
 - Never commit or push a default branch. When asked to push from one, suggest a branch first.
+  The one exception is a repo whose only remote has no pull requests, such as a bare repo on
+  the homelab's vault: push the branch, get Scott's yes in chat for that change, then
+  fast-forward the default branch. The git-workflow skill has the steps.
 - When Scott says a PR has merged, prompt him to pull and delete the merged branch.
 - Commit messages and PR titles follow Conventional Commits: `type(scope): summary`, in the
   imperative and under 72 characters. The `conventional-commits` skill lists the types.
